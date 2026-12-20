@@ -1,0 +1,979 @@
+@font-face {
+  font-family: Nunito;
+  src: url('./assets/nunito.woff2') format('woff2');
+  font-weight: 600 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: Nunito;
+  src: url('./assets/nunito-vi.woff2') format('woff2');
+  font-weight: 600 1000;
+  font-display: swap;
+  unicode-range:
+    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304,
+    U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
+}
+.pf-game {
+  --ink: #603317;
+  --rim: #864316;
+  --honey: #e79a44;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: #ffe7a2;
+  font:
+    900 clamp(11px, min(1.34vw, 2.34dvh), 26px) / 1.25 Nunito,
+    'Trebuchet MS',
+    sans-serif;
+  color: var(--ink);
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.pf-game * {
+  box-sizing: border-box;
+}
+.pf-game button {
+  font: inherit;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  transition:
+    filter 0.14s,
+    translate 0.14s;
+  touch-action: manipulation;
+}
+.pf-game button:disabled {
+  cursor: default;
+}
+.pf-game button:focus-visible,
+.pf-game input:focus-visible {
+  outline: 3px solid #338cd5;
+  outline-offset: 3px;
+}
+.pf-game button:not(:disabled):active {
+  translate: 0 2px;
+}
+@media (hover: hover) {
+  .pf-game button:not(:disabled):hover {
+    filter: brightness(1.065);
+  }
+}
+.pf-scene,
+.pf-yard,
+.pf-decor {
+  position: absolute;
+  inset: 0;
+}
+.pf-yard {
+  isolation: isolate;
+}
+.pf-scene,
+.pf-prop,
+.pf-art,
+.pf-icon {
+  display: block;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+  flex: none;
+}
+.pf-scene {
+  background-image: url('./assets/yard.webp');
+}
+.pf-scene.alt {
+  background-image: url('./assets/themes.webp');
+  background-size: 201% 301%;
+}
+.pf-prop {
+  width: 100%;
+  background-image: url('./assets/props.webp');
+}
+.pf-art,
+.pf-icon {
+  width: 1em;
+  aspect-ratio: 1;
+}
+.pf-art {
+  background-size: 200% 200%;
+  background-image: url('./assets/pigs.webp');
+}
+.pf-icon {
+  background-size: 303% 303%;
+  background-image: url('./assets/icons.webp');
+}
+.pf-game .pf-raised {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: max(2px, 0.16em) solid var(--rim);
+  border-radius: 1.15em;
+  background: linear-gradient(#fffef1, #fff0c3);
+  box-shadow:
+    inset 0 0.15em 0.04em #fff,
+    inset 0 -0.23em #f7c47b,
+    0 0.14em 0 #703712,
+    0 0.28em 0.35em #55250d57;
+  text-shadow: 0 0.06em #fff;
+}
+.pf-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.2em;
+  position: absolute;
+  top: max(1.12em, env(safe-area-inset-top));
+  left: max(1.7em, env(safe-area-inset-left));
+  right: max(1.55em, env(safe-area-inset-right));
+  pointer-events: none;
+}
+.pf-hud button {
+  pointer-events: auto;
+}
+.pf-game .pf-player {
+  position: relative;
+  width: 13.3em;
+  height: 4.25em;
+  flex-direction: column;
+  align-items: start;
+  padding: 0 0.92em 0.32em 4.3em;
+  gap: 0.15em;
+  border-radius: 2.4em 1.45em 1.45em 2.4em;
+}
+.pf-player > .pf-icon {
+  position: absolute;
+  width: 4.9em;
+  left: -0.6em;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0.15em solid #874219;
+  background-color: #fff5d1;
+  box-shadow:
+    0 0.13em 0 #793c1c,
+    0 0.23em 0.23em #6935065e;
+  border-radius: 50%;
+}
+.pf-level {
+  position: absolute;
+  bottom: -0.95em;
+  left: 1.6em;
+  width: 2.3em;
+  display: grid;
+  place-items: center;
+}
+.pf-level svg {
+  width: 100%;
+  height: 100%;
+  color: #913c10;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 1px 1px #97411280);
+}
+.pf-level b {
+  position: absolute;
+  font-size: 1.15em;
+  color: #76360e;
+  margin-top: 0.18em;
+  font-weight: 1000;
+  text-shadow: 0 1px #fffaae;
+}
+.pf-player-name {
+  font-size: 1.14em;
+  line-height: 1.45;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 1000;
+}
+.pf-meter {
+  display: block;
+  width: 100%;
+  position: relative;
+  border: 2px solid #82431b;
+  border-radius: 1em;
+  overflow: hidden;
+  height: 1em;
+  background: #aa672e;
+  box-shadow:
+    0 1px 0 #fff7d0,
+    inset 0 0.1em 0.2em #6f330c9c;
+}
+.pf-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(#cbf961, #7ecc29 55%, #5fbd1d);
+  box-shadow: inset 0 2px #fff7;
+  transition: width 0.32s;
+}
+.pf-meter strong {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.7em;
+  color: white;
+  line-height: 1;
+  font-weight: 1000;
+  text-shadow:
+    0 1px 2px #482808,
+    0 -1px 2px #573518;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 1.6px #714718;
+}
+.pf-funds {
+  display: flex;
+  align-items: center;
+  gap: 2.3em;
+  margin-right: 3.5em;
+}
+.pf-game .pf-fund {
+  border-radius: 3em;
+  height: 2.4em;
+  min-width: 6.8em;
+  position: relative;
+  padding: 0 1.85em 0.12em 1.75em;
+  font-size: 1.14em;
+  font-weight: 1000;
+  font-variant-numeric: tabular-nums;
+}
+.pf-game .pf-fund.coin {
+  min-width: 7.85em;
+}
+.pf-game .pf-fund.pig {
+  min-width: 5.1em;
+  padding-right: 0.7em;
+}
+.pf-fund > .pf-icon {
+  position: absolute;
+  left: -0.77em;
+  width: 2.88em;
+  filter: drop-shadow(0 2px 1px #964a166b);
+}
+.pf-fund.gem > .pf-icon {
+  width: 2.6em;
+}
+.pf-fund.pig > .pf-icon {
+  width: 2.7em;
+}
+.pf-fund b,
+.pf-trough-stat > b {
+  height: 1.84em;
+  width: 1.84em;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#b8ed59, #61bd21 70%);
+  color: white;
+  border: 0.11em solid #497811;
+  box-shadow:
+    inset 0 2px #edffac,
+    inset 0 -0.13em #469916,
+    0 2px #79500b5c;
+  border-radius: 0.59em;
+}
+.pf-fund b {
+  position: absolute;
+  right: -0.46em;
+  top: 50%;
+  transform: translateY(-52%);
+}
+.pf-fund b svg,
+.pf-trough-stat > b svg {
+  width: 77%;
+  height: 77%;
+  stroke-width: 4;
+  filter: drop-shadow(0 1px 1px #3e8616);
+}
+.pf-reserved {
+  font-size: 0.68em;
+  position: absolute;
+  right: -0.9em;
+  top: -0.6em;
+  background: #fe6994;
+  color: white;
+  text-shadow: none;
+  padding: 0.15em 0.42em;
+  border-radius: 1em;
+  border: 2px solid #aa4358;
+}
+.pf-game .pf-settings {
+  border-radius: 50%;
+  width: 3.48em;
+  aspect-ratio: 1;
+}
+.pf-settings svg {
+  width: 65%;
+  height: 65%;
+  color: #894c22;
+  fill: #de9743;
+  stroke-width: 1.6;
+  margin-bottom: 0.15em;
+}
+.pf-game .pf-arrival {
+  position: absolute;
+  right: 19%;
+  top: 6.9em;
+  font-size: 0.92em;
+  gap: 0.32em;
+  padding: 0.15em 0.8em 0.27em 0.3em;
+}
+.pf-arrival .pf-icon {
+  width: 2em;
+}
+.pf-sidebar {
+  position: absolute;
+  right: 1.1em;
+  top: 48%;
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 1.15em;
+}
+.pf-sidebar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  width: 6.45em;
+}
+.pf-sidebar .pf-icon {
+  width: 4.65em;
+  filter: drop-shadow(0 0.19em 0.06em #7538138c);
+  transition: scale 0.25s;
+}
+.pf-sidebar button:hover .pf-icon {
+  scale: 1.08;
+}
+.pf-sidebar span {
+  font-weight: 1000;
+  font-size: 1.19em;
+  line-height: 1.1;
+  color: #fffdf1;
+  margin-top: -0.35em;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.31em #673415;
+  filter: drop-shadow(0 0.12em 0.04em #6d3015);
+  white-space: nowrap;
+}
+.pf-dot {
+  position: absolute;
+  top: 0.17em;
+  right: 1em;
+  width: 1.06em;
+  height: 1.06em;
+  border-radius: 50%;
+  border: 0.13em solid white;
+  background: #fc4344;
+  box-shadow: 0 0.09em 0.17em #873a11;
+}
+.pf-game .pf-trough {
+  position: absolute;
+  left: 11.6%;
+  transform: translate(-50%, -100%);
+  width: min(15%, 27dvh);
+  z-index: 14;
+}
+.pf-trough.food {
+  top: 47%;
+}
+.pf-trough.water {
+  top: 69%;
+}
+.pf-trough .pf-prop {
+  filter: drop-shadow(0.18em 0.36em 0.12em #79310b70);
+}
+.pf-trough-stat {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  top: 101%;
+  transform: translateX(-50%);
+  width: 83%;
+  max-width: 8.8em;
+  align-items: center;
+  gap: 0.2em;
+}
+.pf-trough-stat > svg {
+  width: 1.32em;
+  height: 1.32em;
+  flex: none;
+  stroke: #a34f11;
+  fill: #ffcf34;
+  stroke-width: 2.3;
+  filter: drop-shadow(0 1px 0 #fffee0);
+}
+.pf-trough-stat > b {
+  font-size: 0.85em;
+  flex: none;
+  border-radius: 50%;
+}
+.pf-trough-stat .pf-meter {
+  height: 1.05em;
+  border-color: #854716;
+}
+.food .pf-meter i {
+  background: linear-gradient(#ffe86c, #ffa30e);
+}
+.water .pf-trough-stat > svg {
+  stroke: #197cb5;
+  fill: #5cdfff;
+}
+.water .pf-meter i {
+  background: linear-gradient(#9beaff, #24b3f3);
+}
+.pf-game .pf-pig {
+  position: absolute;
+  width: min(11.2%, 18.5dvh);
+  aspect-ratio: 1;
+  transform-origin: bottom center;
+  transition: transform 0.28s;
+}
+.pf-shadow {
+  position: absolute;
+  background: radial-gradient(ellipse, #7e310766 15%, #9a4e1d40 60%, transparent 71%);
+  width: 92%;
+  height: 20%;
+  left: 7%;
+  bottom: -3%;
+}
+.pf-facing,
+.pf-facing .pf-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.pf-facing .pf-art {
+  transform-origin: 50% 95%;
+  animation: pf-breathe 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 0.13em 0.07em #802b073d);
+}
+.pf-pig.walking .pf-art {
+  animation: pf-walk 0.55s ease-in-out infinite;
+}
+.pf-pig.walking.formation .pf-art,
+.pf-pig.walking.pair .pf-art {
+  animation-duration: 0.32s;
+}
+.pf-pig.eating .pf-art {
+  animation: pf-eat 0.6s ease-in-out infinite;
+}
+.pf-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  white-space: nowrap;
+  font-weight: 1000;
+}
+.pf-name > span {
+  overflow: hidden;
+  max-width: 7em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pf-name b {
+  font:
+    900 1.42em/1 'Trebuchet MS',
+    sans-serif;
+}
+.pf-f {
+  color: #e83b69;
+}
+.pf-m {
+  color: #268ac5;
+}
+.pf-pig > .pf-name {
+  position: absolute;
+  left: 50%;
+  top: 101%;
+  transform: translateX(-50%);
+  padding: 0.13em 0.68em;
+  border-radius: 1em;
+  font-size: 0.82em;
+  line-height: 1.3;
+  background: #fffae0e8;
+  border: 1.5px solid #995019a8;
+  box-shadow: 0 2px 2px #9b531740;
+  max-width: 12em;
+}
+.pf-bubble {
+  position: absolute;
+  top: 0;
+  right: 9%;
+  transform: translateY(-55%);
+  width: 2.38em;
+  aspect-ratio: 1;
+  border: 2px solid #b97035;
+  background: #fffef1;
+  display: grid;
+  place-items: center;
+  border-radius: 52%;
+  box-shadow: 0 2px 3px #9b531750;
+  animation: pf-float 1.8s ease-in-out infinite;
+}
+.pf-bubble::after {
+  position: absolute;
+  bottom: -0.21em;
+  left: 0.38em;
+  width: 0.52em;
+  height: 0.52em;
+  content: '';
+  background: inherit;
+  transform: rotate(24deg);
+  border-right: 2px solid #b97035;
+  border-bottom: 2px solid #b97035;
+}
+.pf-bubble svg,
+.pf-bubble .pf-icon {
+  width: 65%;
+  height: auto;
+}
+.pf-hearts {
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  z-index: 99;
+  left: 49%;
+  top: 44%;
+  color: #fa4472;
+  pointer-events: none;
+}
+.pf-hearts svg {
+  position: absolute;
+  width: 2.5em;
+  height: 2.5em;
+  animation: pf-love 1s infinite;
+}
+.pf-hearts svg:nth-child(2) {
+  left: -1.8em;
+  top: 0.5em;
+  animation-delay: 0.3s;
+}
+.pf-hearts svg:last-child {
+  left: -0.9em;
+  top: -1.5em;
+  animation-delay: 0.6s;
+}
+@keyframes pf-breathe {
+  50% {
+    transform: scale(1.01, 0.967);
+  }
+}
+@keyframes pf-walk {
+  25% {
+    transform: translateY(-6%) rotate(3deg);
+  }
+  50% {
+    transform: scale(1.02, 0.975);
+  }
+  75% {
+    transform: translateY(-6%) rotate(-3deg);
+  }
+}
+@keyframes pf-eat {
+  50% {
+    transform: rotate(-10deg) scale(1.02, 0.92);
+  }
+}
+@keyframes pf-float {
+  50% {
+    translate: 0 -0.28em;
+  }
+}
+@keyframes pf-love {
+  0% {
+    transform: translateY(0) scale(0.6);
+  }
+  100% {
+    transform: translateY(-1.8em);
+    opacity: 0;
+  }
+}
+.pf-game .pf-design-btn,
+.pf-actions {
+  position: absolute;
+  bottom: max(1.65em, env(safe-area-inset-bottom));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  font-weight: 1000;
+  gap: 0.7em;
+}
+.pf-game .pf-design-btn {
+  left: 1.8em;
+  font-size: 1.1em;
+  height: 3em;
+  padding: 0 0.92em 0.12em 2.7em;
+  border-radius: 1.6em;
+}
+.pf-design-btn .pf-icon {
+  position: absolute;
+  width: 3.5em;
+  left: -0.81em;
+  bottom: 0.08em;
+  transform: rotate(-6deg);
+}
+.pf-actions {
+  left: 50%;
+  transform: translateX(-50%);
+}
+.pf-actions > .pf-raised {
+  height: 2.95em;
+  font-size: 1.12em;
+  gap: 0.42em;
+  padding: 0 0.9em 0.16em;
+  white-space: nowrap;
+}
+.pf-shape svg {
+  width: 1.34em;
+  height: 1.34em;
+}
+.pf-shape svg:first-child {
+  color: #b7702a;
+}
+.pf-shape svg:last-child {
+  width: 1em;
+}
+.pf-actions > .pf-call {
+  height: 2.85em;
+  font-size: 1.27em;
+  padding-left: 0.6em;
+  min-width: 9em;
+  background: linear-gradient(#fff38a, #ffca37 50%, #ffb31d);
+  border-color: #8e400f;
+  text-shadow: 0 0.07em #ffef76;
+  box-shadow:
+    inset 0 0.15em #fffbb7,
+    inset 0 -0.26em #ed8b0c,
+    0 0.16em #83370d,
+    0 0.31em 0.28em #883b186b;
+}
+.pf-call .pf-icon {
+  width: 2em;
+  transform: rotate(-10deg);
+}
+.pf-game .pf-dismiss {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.pf-actions > .pf-choices {
+  position: absolute;
+  left: 0;
+  bottom: 120%;
+  padding: 0.42em;
+  display: grid;
+  gap: 0.25em;
+  font-size: 1em;
+}
+.pf-choices button {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  border-radius: 0.6em;
+  padding: 0.48em 0.7em;
+}
+.pf-choices [aria-pressed='true'],
+.pf-choices button:hover {
+  background: #fac660;
+}
+.pf-game .pf-toast {
+  pointer-events: none;
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  max-width: 94%;
+  padding: 0.62em 1.25em;
+  background: #63310be6;
+  color: #fff8d6;
+  border-radius: 2em;
+  font-size: 1em;
+  animation: pf-appear 0.22s ease-out;
+}
+@keyframes pf-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.pf-decor {
+  pointer-events: none;
+}
+.pf-game .pf-deco-piece {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  width: min(11.5%, 21dvh);
+  filter: drop-shadow(0.18em 0.23em 0.1em #77420c68);
+}
+.pf-game.is-editing .pf-decor {
+  z-index: 101;
+}
+.pf-game.is-editing .pf-decor button {
+  pointer-events: auto;
+  touch-action: none;
+}
+.pf-game.is-editing .pf-pig {
+  opacity: 0.48;
+}
+.pf-game .pf-site {
+  position: absolute;
+  width: 2.5em;
+  height: 2.5em;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -120%);
+  border: 2px dashed #fffce4;
+  background: #609c35dd;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: 0 0 0 3px #427e25;
+}
+.pf-site.over {
+  scale: 1.3;
+}
+.pf-deco-piece.active .pf-prop {
+  filter: drop-shadow(0 0 3px white) drop-shadow(0 0 3px #309d28);
+}
+.pf-deco-piece.dragging {
+  pointer-events: none;
+  z-index: 4;
+}
+.pf-deco-piece.invalid .pf-prop {
+  filter: drop-shadow(0 0 6px red) sepia(0.55) saturate(2);
+}
+.pf-padlock {
+  position: absolute;
+  left: 11.6%;
+  transform: translate(-50%, -135%);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #552804c9;
+  border-radius: 50%;
+  width: 2.5em;
+  height: 2.5em;
+}
+.pf-padlock svg {
+  width: 60%;
+}
+.pf-palette,
+.pf-edit-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 0.7em;
+  padding: 0.5em 0.8em;
+  pointer-events: auto;
+  z-index: 8;
+  white-space: nowrap;
+}
+.pf-edit-title {
+  top: 1.3em;
+}
+.pf-palette {
+  bottom: 1.3em;
+}
+.pf-palette > button:has(.pf-prop) {
+  width: 4.3em;
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 0.65em;
+  aspect-ratio: 1.18;
+}
+.pf-palette button[aria-pressed='true'] {
+  background: #ffdf87;
+  border-color: #b96622;
+}
+@media (max-aspect-ratio: 6/5) {
+  .pf-game {
+    font-size: clamp(12px, 1.64vw, 20px);
+  }
+  .pf-funds {
+    margin-right: 1em;
+    gap: 1.9em;
+  }
+  .pf-game > .pf-scene {
+    inset: 0 -12%;
+  }
+  .pf-game .pf-pig {
+    width: 13%;
+  }
+  .pf-game .pf-trough {
+    width: 17%;
+  }
+  .pf-sidebar {
+    right: 0.2em;
+  }
+  .pf-sidebar .pf-icon {
+    width: 4em;
+  }
+}
+@media (max-width: 700px) and (min-aspect-ratio: 1/1) {
+  .pf-game {
+    font-size: clamp(9px, 1.58vw, 11px);
+  }
+}
+@media (max-aspect-ratio: 4/5), (max-width: 550px) and (max-aspect-ratio: 1/1) {
+  .pf-game {
+    font-size: clamp(11px, 3.05vw, 17px);
+  }
+  .pf-game > .pf-scene.alt {
+    inset: 0;
+    background-image: url('./assets/portrait-themes.webp');
+    background-size: 302% 201%;
+    background-position: var(--portrait) !important;
+  }
+  .pf-game > .pf-scene:not(.alt) {
+    inset: 0;
+    background-image: url('./assets/portrait.webp');
+  }
+  .pf-hud {
+    left: 1.3em;
+    right: 1.05em;
+    top: max(1em, env(safe-area-inset-top));
+  }
+  .pf-funds {
+    position: absolute;
+    top: calc(100% + 1.15em);
+    left: 0;
+    right: 0;
+    margin: 0;
+    justify-content: center;
+    gap: 2em;
+  }
+  .pf-game .pf-fund {
+    font-size: 1.03em;
+  }
+  .pf-game .pf-arrival {
+    right: 6em;
+    top: max(2em, calc(env(safe-area-inset-top) + 1em));
+  }
+  .pf-game .pf-pig {
+    width: min(18%, 13dvh);
+  }
+  .pf-game .pf-trough {
+    width: 22%;
+    left: 12%;
+  }
+  .pf-trough-stat {
+    width: 100%;
+    gap: 0.06em;
+  }
+  .pf-trough-stat > svg {
+    width: 1.1em;
+  }
+  .pf-trough-stat .pf-meter {
+    height: 1.25em;
+  }
+  .pf-trough-stat > b {
+    font-size: 0.95em;
+  }
+  .pf-game .pf-sidebar {
+    top: 52%;
+    right: 0.2em;
+    gap: 1.6em;
+  }
+  .pf-sidebar button {
+    width: 5.1em;
+    font-size: 0.95em;
+  }
+  .pf-sidebar .pf-icon {
+    width: 3.9em;
+  }
+  .pf-sidebar span {
+    font-size: 1.13em;
+  }
+  .pf-sidebar .pf-dot {
+    right: 0.6em;
+  }
+  .pf-game .pf-design-btn {
+    left: 1em;
+    bottom: max(2em, env(safe-area-inset-bottom));
+    height: 3.4em;
+    padding: 0 0.76em 0.16em;
+    font-size: 1em;
+  }
+  .pf-design-btn .pf-icon {
+    bottom: 80%;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .pf-actions {
+    left: auto;
+    right: 0.9em;
+    transform: none;
+    gap: 0.42em;
+    bottom: max(1.9em, env(safe-area-inset-bottom));
+  }
+  .pf-actions > .pf-raised {
+    font-size: 1.14em;
+    height: 3.12em;
+    padding: 0 0.66em 0.16em;
+  }
+  .pf-actions > .pf-call {
+    min-width: 9em;
+  }
+  .pf-pig > .pf-name {
+    max-width: 7em;
+    font-size: 0.96em;
+    top: 100%;
+    gap: 0.22em;
+    padding-inline: 0.44em;
+  }
+  .pf-pig.pair {
+    width: 12%;
+  }
+  .pf-pig.formation {
+    width: 17%;
+  }
+  .pf-pig.drinking,
+  .pf-pig.eating,
+  .pf-pig.water,
+  .pf-pig.food {
+    translate: 22% 0;
+  }
+  .pf-hearts {
+    top: 53%;
+  }
+  .pf-game .pf-deco-piece {
+    width: 14%;
+  }
+  .pf-game .pf-deco-piece[data-back='true'],
+  .pf-game .pf-site[data-back='true'] {
+    translate: 0 var(--shift, 0);
+  }
+  .pf-game {
+    --shift: -4dvh;
+  }
+  .pf-game:has(> .pf-scene:not(.alt)) {
+    --shift: -7dvh;
+  }
+  .pf-edit-title,
+  .pf-palette {
+    font-size: 0.96em;
+    gap: 0.45em;
+    padding: 0.6em;
+  }
+  .pf-game .pf-toast {
+    top: 22%;
+  }
+  .pf-game.is-editing .pf-toast {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-game *,
+  .pf-game *::before,
+  .pf-game *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

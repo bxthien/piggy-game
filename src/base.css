@@ -1,0 +1,17 @@
+body {
+  margin: 0;
+  background: #ffe7a2;
+}
+
+button, input, select, dialog {
+  margin: 0;
+  font: inherit;
+}
+
+svg, img {
+  display: block;
+}
+
+img {
+  max-width: 100%;
+}
